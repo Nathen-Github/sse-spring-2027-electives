@@ -1995,7 +1995,7 @@ html&gt;body{padding:0}&lt;/style&gt;
 &lt;/script&gt;
 &lt;div id=&quot;spring-electives&quot;&gt;
   &lt;h1&gt;SSE Spring 2027 electives&lt;/h1&gt;
-  &lt;div&gt;A second-year BE shortlist with historical grade statistics. Sort the columns and tick courses to cross them out. Your choices are saved in this browser.&lt;/div&gt;
+  &lt;div&gt;A second-year BE shortlist with historical grade statistics. Sort the columns and tick courses to move them into Set aside. Uncheck a course there to bring it back. Your choices are saved in this browser.&lt;/div&gt;
   &lt;div class=&quot;text-small&quot;&gt;Course-title links open course videos from the original elective PDF. Nine courses have video links; the other seven are marked “No video in source PDF”. Course-description and attendance sources are under each course’s details.&lt;/div&gt;
   &lt;div class=&quot;text-small text-muted&quot;&gt;Period 3 = first half of spring · Period 4 = second half · 3 + 4 = both halves, still 7.5 ECTS total. This is a filtered personal shortlist, not the complete elective catalogue; check the course notes for eligibility.&lt;/div&gt;
   &lt;div class=&quot;viz-row&quot;&gt;&lt;span id=&quot;elective-count&quot; aria-live=&quot;polite&quot;&gt;16 options remaining&lt;/span&gt;&lt;span class=&quot;text-muted&quot;&gt;Spring 2027 · 7.5 ECTS per course · Pass-only courses excluded&lt;/span&gt;&lt;/div&gt;
@@ -2009,6 +2009,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       &lt;tbody id=&quot;elective-rows&quot;&gt;&lt;/tbody&gt;
     &lt;/table&gt;
   &lt;/div&gt;
+  &lt;details id=&quot;set-aside&quot;&gt;&lt;summary class=&quot;cursor-interaction&quot; id=&quot;set-aside-count&quot;&gt;Set aside (9)&lt;/summary&gt;&lt;div class=&quot;text-small&quot;&gt;Uncheck a course to return it to your shortlist.&lt;/div&gt;&lt;div class=&quot;table-responsive&quot;&gt;&lt;table class=&quot;table table-sm&quot; id=&quot;set-aside-table&quot;&gt;&lt;tbody id=&quot;set-aside-rows&quot;&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&lt;/details&gt;
   &lt;details&gt;&lt;summary class=&quot;cursor-interaction&quot;&gt;Statistics source and calculation&lt;/summary&gt;&lt;div class=&quot;text-small&quot;&gt;Source: &lt;a href=&quot;https://ssegpa.com/stats&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;SSE GPA Calculator — Grade Statistics&lt;/a&gt;, a student-led site, checked 10 December 2026. These are historical outcomes, not spring 2027 class sizes or grade forecasts. Average grade uses Excellent = 5, Very Good = 4, Good = 3.5, Pass = 3; failed or ungraded students are excluded. Pass rate uses the source’s “passed at present” figure, falling back to the main-exam figure if needed. Historical grade percentages are weighted by estimated passing students (registered × pass rate); average grade is calculated from that distribution. Class size is the arithmetic mean of registrations per reported run. Historical comparisons use the current course title, treating Behavioural/Behavioral as equivalent; older differently named versions and unreported runs are excluded. Runs without a grade distribution contribute only to class size and pass rate. Published rounded percentages can total 99.9% or 100.1%. Open a course’s details for per-run figures.&lt;/div&gt;&lt;/details&gt;
   &lt;details&gt;&lt;summary class=&quot;cursor-interaction&quot;&gt;23 removed options and reasons&lt;/summary&gt;&lt;table class=&quot;table table-sm&quot;&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Course&lt;/th&gt;&lt;th&gt;Reason&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody id=&quot;removed-rows&quot;&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/details&gt;
   &lt;details&gt;&lt;summary class=&quot;cursor-interaction&quot;&gt;Completed courses used&lt;/summary&gt;&lt;div id=&quot;completed-courses&quot;&gt;Economics I: Microeconomics; Global Challenges I; Business Law I; Management I: Organizing; Marketing; Accounting I; Innovation; Data Analytics I; Finance II; Management II.&lt;/div&gt;&lt;/details&gt;
@@ -2113,6 +2114,8 @@ html&gt;body{padding:0}&lt;/style&gt;
   let crossed = new Set();
   let basis = &#x27;latest&#x27;, sortKey = null, direction = &#x27;descending&#x27;;
   const validSorts = new Set([&#x27;course&#x27;,&#x27;period&#x27;,&#x27;attendance&#x27;,&#x27;average&#x27;,&#x27;size&#x27;,&#x27;excellent&#x27;,&#x27;veryGood&#x27;,&#x27;good&#x27;,&#x27;pass&#x27;,&#x27;passRate&#x27;]);
+  const initialSetAside = [&#x27;BE931&#x27;,&#x27;759&#x27;,&#x27;768&#x27;,&#x27;BE907&#x27;,&#x27;BE906&#x27;,&#x27;766&#x27;,&#x27;BE927&#x27;,&#x27;NDH105&#x27;,&#x27;BE901&#x27;];
+  const asideBody = root.querySelector(&#x27;#set-aside-rows&#x27;);
   const tbody = root.querySelector(&#x27;#elective-rows&#x27;);
   const make = (tag, text, cls) =&gt; { const el=document.createElement(tag); if(text!==undefined) el.textContent=text; if(cls) el.className=cls; return el; };
   function link(text, code) { const a=make(&#x27;a&#x27;,text); a.href=&#x27;https://www.hhs.se/all-courses/course/&#x27;+code; a.target=&#x27;_blank&#x27;; a.rel=&#x27;noopener noreferrer&#x27;; return a; }
@@ -2161,10 +2164,10 @@ html&gt;body{padding:0}&lt;/style&gt;
     const statCells={};[&#x27;average&#x27;,&#x27;size&#x27;,&#x27;excellent&#x27;,&#x27;veryGood&#x27;,&#x27;good&#x27;,&#x27;pass&#x27;,&#x27;passRate&#x27;].forEach(key=&gt;statCells[key]=make(&#x27;td&#x27;,undefined,&#x27;stat-cell&#x27;));
     row.append(action,course,make(&#x27;td&#x27;,period),attendanceCell,...Object.values(statCells));
     tbody.append(row); checks.set(id,{input,row,statCells,coverage});
-    input.addEventListener(&#x27;change&#x27;,()=&gt;{input.checked?crossed.add(id):crossed.delete(id);update();save();});
+    input.addEventListener(&#x27;change&#x27;,()=&gt;{input.checked?crossed.add(id):crossed.delete(id);update();drawStats();save();});
   });
   removed.forEach(([name,reason,code])=&gt;{const row=make(&#x27;tr&#x27;);const c=make(&#x27;td&#x27;);c.append(code?link(name,code):document.createTextNode(name));row.append(c,make(&#x27;td&#x27;,reason));root.querySelector(&#x27;#removed-rows&#x27;).append(row);});
-  function update(){checks.forEach(({input,row},id)=&gt;{input.checked=crossed.has(id);row.classList.toggle(&#x27;crossed&#x27;,input.checked);});root.querySelector(&#x27;#elective-count&#x27;).textContent=(courses.length-crossed.size)+&#x27; options remaining · &#x27;+crossed.size+&#x27; crossed out&#x27;;}
+  function update(){checks.forEach(({input,row},id)=&gt;{input.checked=crossed.has(id);row.classList.toggle(&#x27;crossed&#x27;,input.checked);});root.querySelector(&#x27;#elective-count&#x27;).textContent=(courses.length-crossed.size)+&#x27; options remaining · &#x27;+crossed.size+&#x27; set aside&#x27;;root.querySelector(&#x27;#set-aside-count&#x27;).textContent=&#x27;Set aside (&#x27;+crossed.size+&#x27;)&#x27;;}
   function drawStats(){
     const stats=new Map();
     checks.forEach(({statCells,coverage},id)=&gt;{
@@ -2182,7 +2185,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       const diff=typeof av===&#x27;string&#x27;?av.localeCompare(bv):av-bv;
       return diff*(direction===&#x27;ascending&#x27;?1:-1);
     });
-    ordered.forEach(c=&gt;tbody.append(checks.get(c[0]).row));
+    ordered.forEach(c=&gt;(crossed.has(c[0])?asideBody:tbody).append(checks.get(c[0]).row));
     root.querySelectorAll(&#x27;th[data-sort]&#x27;).forEach(th=&gt;{
       const active=th.dataset.sort===sortKey;th.setAttribute(&#x27;aria-sort&#x27;,active?direction:&#x27;none&#x27;);
       const button=th.querySelector(&#x27;button&#x27;);button.textContent=button.textContent.replace(/ [↕↑↓]$/,&#x27;&#x27;)+&#x27; &#x27;+(active?(direction===&#x27;ascending&#x27;?&#x27;↑&#x27;:&#x27;↓&#x27;):&#x27;↕&#x27;);
@@ -2196,12 +2199,17 @@ html&gt;body{padding:0}&lt;/style&gt;
   }));
   basisControl.addEventListener(&#x27;change&#x27;,()=&gt;{basis=basisControl.value;drawStats();save();});
   function restore(state){
-    const values=state?.modelContent?.crossedOutCourseCodes;crossed=new Set(Array.isArray(values)?values.filter(id=&gt;ids.has(id)):[]);
+    const values=state?.modelContent?.crossedOutCourseCodes;
+    const saved = Array.isArray(values)?values.filter(id=&gt;ids.has(id)):[];
+    crossed=new Set(state?.privateContent?.shortlistVersion===2?saved:[...initialSetAside,...saved]);
     const ui=state?.privateContent;
     basis=ui?.statisticsBasis===&#x27;history&#x27;?&#x27;history&#x27;:&#x27;latest&#x27;;sortKey=validSorts.has(ui?.sortKey)?ui.sortKey:null;direction=ui?.sortDirection===&#x27;ascending&#x27;?&#x27;ascending&#x27;:&#x27;descending&#x27;;
     basisControl.value=basis;update();drawStats();
   }
-  function save(){if(window.openai?.setWidgetState)window.openai.setWidgetState({modelContent:{crossedOutCourseCodes:[...crossed],remainingCourseCodes:courses.filter(c=&gt;!crossed.has(c[0])).map(c=&gt;c[0]),statisticsBasis:basis},privateContent:{statisticsBasis:basis,sortKey,sortDirection:direction}}).catch(()=&gt;{});}
+  function save(){if(window.openai?.setWidgetState)window.openai.setWidgetState({modelContent:{crossedOutCourseCodes:[...crossed],remainingCourseCodes:courses.filter(c=&gt;!crossed.has(c[0])).map(c=&gt;c[0]),statisticsBasis:basis},privateContent:{shortlistVersion:2,statisticsBasis:basis,sortKey,sortDirection:direction}}).catch(()=&gt;{});}
+  const asideHead = root.querySelector(&#x27;#course-comparison thead&#x27;).cloneNode(true);
+  asideHead.querySelectorAll(&#x27;th&#x27;).forEach(th=&gt;{th.removeAttribute(&#x27;data-sort&#x27;);th.removeAttribute(&#x27;aria-sort&#x27;);th.textContent=th.textContent.replace(/ [↕↑↓]$/,&#x27;&#x27;);});
+  root.querySelector(&#x27;#set-aside-table&#x27;).prepend(asideHead);
   restore(window.openai?.widgetState);
   window.addEventListener(&#x27;openai:set_globals&#x27;,event=&gt;{if(event.detail?.globals&amp;&amp;Object.prototype.hasOwnProperty.call(event.detail.globals,&#x27;widgetState&#x27;))restore(event.detail.globals.widgetState);});
 })();

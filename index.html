@@ -1996,6 +1996,7 @@ html&gt;body{padding:0}&lt;/style&gt;
 &lt;div id=&quot;spring-electives&quot;&gt;
   &lt;h1&gt;SSE Spring 2027 electives&lt;/h1&gt;
   &lt;div&gt;A second-year BE shortlist with historical grade statistics. Sort the columns and tick courses to cross them out. Your choices are saved in this browser.&lt;/div&gt;
+  &lt;div class=&quot;text-small&quot;&gt;Course-title links open course videos from the original elective PDF. Nine courses have video links; the other seven are marked “No video in source PDF”. Course-description and attendance sources are under each course’s details.&lt;/div&gt;
   &lt;div class=&quot;text-small text-muted&quot;&gt;Period 3 = first half of spring · Period 4 = second half · 3 + 4 = both halves, still 7.5 ECTS total. This is a filtered personal shortlist, not the complete elective catalogue; check the course notes for eligibility.&lt;/div&gt;
   &lt;div class=&quot;viz-row&quot;&gt;&lt;span id=&quot;elective-count&quot; aria-live=&quot;polite&quot;&gt;16 options remaining&lt;/span&gt;&lt;span class=&quot;text-muted&quot;&gt;Spring 2027 · 7.5 ECTS per course · Pass-only courses excluded&lt;/span&gt;&lt;/div&gt;
   &lt;div class=&quot;viz-controls&quot;&gt;&lt;label class=&quot;form-label&quot;&gt;Statistics basis&lt;select id=&quot;stats-basis&quot; class=&quot;form-select&quot;&gt;&lt;option value=&quot;latest&quot;&gt;Latest reported run&lt;/option&gt;&lt;option value=&quot;history&quot;&gt;All reported runs — current course title&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;&lt;/div&gt;
@@ -2078,6 +2079,17 @@ html&gt;body{padding:0}&lt;/style&gt;
     [&#x27;185 · History of Modern Scandinavian Art &amp; Architecture&#x27;,&#x27;Third-year students only in the PDF.&#x27;,&#x27;&#x27;]
   ];
   const ids = new Set(courses.map(c =&gt; c[0]));
+  const videoIds = {
+    &#x27;103&#x27;:&#x27;6b485ea6-c2ca-4183-88c4-098d3ccf4832&#x27;,
+    &#x27;128&#x27;:&#x27;a3cde7bb-f34b-4ceb-ace1-c265ed9b8a0c&#x27;,
+    &#x27;184&#x27;:&#x27;71db814f-8028-4455-a18c-da35e00e084d&#x27;,
+    &#x27;BE901&#x27;:&#x27;68b0e600-c109-47fa-981a-24f2fcbc3cbc&#x27;,
+    &#x27;BE927&#x27;:&#x27;123e8d6d-98cd-4eda-8e9d-9c5f568fd9c3&#x27;,
+    &#x27;BE937&#x27;:&#x27;32ef4053-1082-43c3-92bb-dc220477037a&#x27;,
+    &#x27;BE906&#x27;:&#x27;34f9cfea-87f2-4ae8-836b-dee97295f473&#x27;,
+    &#x27;BE917&#x27;:&#x27;94e006f1-d2e9-4c7a-af3a-cd88427c2e2a&#x27;,
+    &#x27;759&#x27;:&#x27;d88baf73-3d15-4da8-ab3b-2fe3cb71e158&#x27;
+  };
   const attendance = {
     &#x27;103&#x27;: {rank:4,label:&#x27;Mandatory classes&#x27;,short:&#x27;75% attendance&#x27;,detail:&#x27;At least 75% attendance is required. Classroom participation also counts for 25% of the grade.&#x27;},
     &#x27;128&#x27;: {rank:2,label:&#x27;Grade-linked&#x27;,short:&#x27;Participation: 10%&#x27;,detail:&#x27;No minimum attendance rule is stated on the public course page. Classroom participation is 10% of the grade, alongside assessed presentations and other deliverables.&#x27;},
@@ -2130,10 +2142,13 @@ html&gt;body{padding:0}&lt;/style&gt;
     const action=make(&#x27;td&#x27;); const label=make(&#x27;label&#x27;,undefined,&#x27;form-check&#x27;);
     const input=make(&#x27;input&#x27;,undefined,&#x27;form-check-input&#x27;); input.type=&#x27;checkbox&#x27;; input.setAttribute(&#x27;aria-label&#x27;,&#x27;Strike through &#x27;+id+&#x27; &#x27;+name);
     label.append(input,make(&#x27;span&#x27;,&#x27;Strike through &#x27;+name,&#x27;form-check-label sr-only&#x27;)); action.append(label);
-    const course=make(&#x27;td&#x27;,undefined,&#x27;course-cell&#x27;); const a=link(id+&#x27; &#x27;+name,code); a.className=&#x27;course-name&#x27;;
+    const course=make(&#x27;td&#x27;,undefined,&#x27;course-cell&#x27;); const a=make(videoIds[id]?&#x27;a&#x27;:&#x27;span&#x27;,id+&#x27; &#x27;+name,&#x27;course-name&#x27;);
+    if(videoIds[id]){a.href=&#x27;https://sse.instructuremedia.com/embed/&#x27;+videoIds[id];a.target=&#x27;_blank&#x27;;a.rel=&#x27;noopener noreferrer&#x27;;a.setAttribute(&#x27;aria-label&#x27;,&#x27;Watch course video: &#x27;+id+&#x27; &#x27;+name);}
+    const videoStatus=make(&#x27;div&#x27;,videoIds[id]?&#x27;Course video ↗&#x27;:&#x27;No video in source PDF&#x27;,&#x27;course-meta text-small text-muted&#x27;);
     const coverage=make(&#x27;div&#x27;,undefined,&#x27;course-meta text-small text-muted&#x27;);
     const details=make(&#x27;details&#x27;); details.append(make(&#x27;summary&#x27;,&#x27;Course details &amp; past runs&#x27;,&#x27;cursor-interaction&#x27;));
     details.append(make(&#x27;div&#x27;,dept+&#x27; · &#x27;+lang,&#x27;text-small&#x27;),make(&#x27;div&#x27;,&#x27;Director: &#x27;+director,&#x27;director text-small&#x27;),make(&#x27;div&#x27;,note,&#x27;comment text-small&#x27;));
+    details.append(link(&#x27;Course description&#x27;,code));
     const rule=attendance[id];
     const attendanceDetail=make(&#x27;div&#x27;,&#x27;Attendance: &#x27;+rule.detail+&#x27; &#x27;,&#x27;attendance-note text-small&#x27;);attendanceDetail.append(link(&#x27;SSE source&#x27;,code));details.append(attendanceDetail);
     const attendanceCell=make(&#x27;td&#x27;,undefined,&#x27;attendance-cell&#x27;);attendanceCell.append(make(&#x27;span&#x27;,rule.label,&#x27;viz-badge&#x27;),make(&#x27;div&#x27;,rule.short,&#x27;attendance-note text-small&#x27;));
@@ -2142,7 +2157,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       const d=r.slice(6,10);const ds=d.reduce((sum,v)=&gt;sum+(v??0),0);const avg=ds?d.reduce((sum,v,i)=&gt;sum+(v??0)*[5,4,3.5,3][i],0)/ds:null;
       rounds.append(make(&#x27;div&#x27;,term(r[2])+&#x27;: &#x27;+r[3]+&#x27; registered · average &#x27;+(avg===null?&#x27;unavailable&#x27;:avg.toFixed(2))+&#x27; · E &#x27;+pct(d[0])+&#x27; / VG &#x27;+pct(d[1])+&#x27; / G &#x27;+pct(d[2])+&#x27; / P &#x27;+pct(d[3])+&#x27; · pass rate &#x27;+pct(rate(r))));
     });
-    details.append(rounds);course.append(a,coverage,details);
+    details.append(rounds);course.append(a,videoStatus,coverage,details);
     const statCells={};[&#x27;average&#x27;,&#x27;size&#x27;,&#x27;excellent&#x27;,&#x27;veryGood&#x27;,&#x27;good&#x27;,&#x27;pass&#x27;,&#x27;passRate&#x27;].forEach(key=&gt;statCells[key]=make(&#x27;td&#x27;,undefined,&#x27;stat-cell&#x27;));
     row.append(action,course,make(&#x27;td&#x27;,period),attendanceCell,...Object.values(statCells));
     tbody.append(row); checks.set(id,{input,row,statCells,coverage});

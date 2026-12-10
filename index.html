@@ -2000,6 +2000,7 @@ html&gt;body{padding:0}&lt;/style&gt;
   &lt;div class=&quot;viz-row&quot;&gt;&lt;span id=&quot;elective-count&quot; aria-live=&quot;polite&quot;&gt;16 options remaining&lt;/span&gt;&lt;span class=&quot;text-muted&quot;&gt;Spring 2027 · 7.5 ECTS per course · Pass-only courses excluded&lt;/span&gt;&lt;/div&gt;
   &lt;div class=&quot;viz-controls&quot;&gt;&lt;label class=&quot;form-label&quot;&gt;Statistics basis&lt;select id=&quot;stats-basis&quot; class=&quot;form-select&quot;&gt;&lt;option value=&quot;latest&quot;&gt;Latest reported run&lt;/option&gt;&lt;option value=&quot;history&quot;&gt;All reported runs — current course title&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;&lt;/div&gt;
   &lt;div class=&quot;text-small&quot;&gt;Grades and Excellent / Very Good / Good / Pass percentages are among students who passed. Class size means registered students; historical mode shows the mean per run. Click a column heading to sort.&lt;/div&gt;
+  &lt;div class=&quot;text-small&quot;&gt;Attendance: 6 courses require regular attendance; 3 require specific sessions; 4 link participation or absence to grades; 1 is explicitly optional; 2 do not specify a rule. Checked against the linked SSE course pages on 10 December 2026. “Not specified” does not mean optional.&lt;/div&gt;
   &lt;div id=&quot;sort-status&quot; class=&quot;sr-only&quot; aria-live=&quot;polite&quot;&gt;&lt;/div&gt;
   &lt;div class=&quot;table-responsive&quot;&gt;
     &lt;table id=&quot;course-comparison&quot; class=&quot;table table-sm&quot;&gt;
@@ -2019,7 +2020,9 @@ html&gt;body{padding:0}&lt;/style&gt;
   #spring-electives tr.crossed .course-name { text-decoration: line-through; }
   #spring-electives tr.crossed .course-meta, #spring-electives tr.crossed .comment, #spring-electives tr.crossed .director { opacity: .6; }
   #spring-electives td { vertical-align: top; }
-  #spring-electives #course-comparison { min-width: 1080px; }
+  #spring-electives #course-comparison { min-width: 1260px; }
+  #spring-electives .attendance-cell { min-width: 165px; max-width: 210px; }
+  #spring-electives .attendance-note { margin-top: calc(var(--font-size-base) * .45); }
   #spring-electives .course-cell { min-width: 235px; max-width: 290px; }
   #spring-electives .stat-cell { text-align: right; font-variant-numeric: tabular-nums; }
   #spring-electives .stat-meta { margin-top: calc(var(--font-size-base) * .35); }
@@ -2075,15 +2078,36 @@ html&gt;body{padding:0}&lt;/style&gt;
     [&#x27;185 · History of Modern Scandinavian Art &amp; Architecture&#x27;,&#x27;Third-year students only in the PDF.&#x27;,&#x27;&#x27;]
   ];
   const ids = new Set(courses.map(c =&gt; c[0]));
+  const attendance = {
+    &#x27;103&#x27;: {rank:4,label:&#x27;Mandatory classes&#x27;,short:&#x27;75% attendance&#x27;,detail:&#x27;At least 75% attendance is required. Classroom participation also counts for 25% of the grade.&#x27;},
+    &#x27;128&#x27;: {rank:2,label:&#x27;Grade-linked&#x27;,short:&#x27;Participation: 10%&#x27;,detail:&#x27;No minimum attendance rule is stated on the public course page. Classroom participation is 10% of the grade, alongside assessed presentations and other deliverables.&#x27;},
+    &#x27;184&#x27;: {rank:4,label:&#x27;Mandatory classes&#x27;,short:&#x27;75% of class time&#x27;,detail:&#x27;At least 75% of class time is required to qualify for a grade. Workshop and classroom participation are also assessed.&#x27;},
+    &#x27;BE901&#x27;: {rank:0,label:&#x27;Not specified&#x27;,short:&#x27;Check Canvas / director&#x27;,detail:&#x27;The public course page does not state an attendance requirement. Assessment is an exam (70%) and project (30%). Do not interpret silence as permission to miss classes.&#x27;},
+    &#x27;BE927&#x27;: {rank:1,label:&#x27;Optional classes&#x27;,short:&#x27;Seminar attendance earns points&#x27;,detail:&#x27;The page explicitly says lectures and seminars are not compulsory. Attending and discussing seminar solutions is required for some of the seminar points; the seminar component is 10% of the grade.&#x27;},
+    &#x27;BE937&#x27;: {rank:2,label:&#x27;Grade-linked&#x27;,short:&#x27;Participation: 10%&#x27;,detail:&#x27;No minimum attendance rule is stated. Class participation contributes 10%; the group report component includes a class presentation.&#x27;},
+    &#x27;BE906&#x27;: {rank:4,label:&#x27;Mandatory classes&#x27;,short:&#x27;14 of 17 sessions&#x27;,detail:&#x27;Attendance at 14 of 17 sessions is mandatory to pass. The introductory session and final presentation sessions cannot be missed. Up to three absences are allowed, with advance notification to the teaching assistant.&#x27;},
+    &#x27;766&#x27;: {rank:3,label:&#x27;Mandatory sessions&#x27;,short:&#x27;Guest lectures&#x27;,detail:&#x27;Guest lectures are mandatory (two confirmed, one possible). Failing to attend all mandatory guest lectures leads to a 15-point deduction from the final exam. Other lectures are strongly recommended; pop-up quizzes and case participation also affect points.&#x27;},
+    &#x27;768&#x27;: {rank:4,label:&#x27;Mandatory classes&#x27;,short:&#x27;80% of course activity&#x27;,detail:&#x27;The examination section requires attendance at 80% of all course activity. The page also stresses in-person participation.&#x27;},
+    &#x27;BE905&#x27;: {rank:4,label:&#x27;Mandatory classes&#x27;,short:&#x27;Maximum two absences&#x27;,detail:&#x27;In-person attendance and active participation are expected; at most two absences are admitted. Exceptional circumstances may be discussed with the course director.&#x27;},
+    &#x27;BE917&#x27;: {rank:3,label:&#x27;Mandatory sessions&#x27;,short:&#x27;Four case-analysis seminars&#x27;,detail:&#x27;All four case-analysis seminars require attendance, active participation and the preparation submission. Meeting attendance requirements is necessary to pass. Regular lecture attendance is explicitly not mandatory.&#x27;},
+    &#x27;759&#x27;: {rank:4,label:&#x27;Mandatory classes&#x27;,short:&#x27;Limited excused absences&#x27;,detail:&#x27;Weekly full-session attendance is mandatory. The stated allowance is at most one missed in-class case presentation and three missed seminar debriefings, subject to being excused. Absences must be reported before class and clarified with the director.&#x27;},
+    &#x27;BE907&#x27;: {rank:2,label:&#x27;Grade-linked&#x27;,short:&#x27;Unexcused absence affects grade&#x27;,detail:&#x27;The page says unexcused absence affects the grade in its discussion of guest lectures and full engagement. It does not specify a minimum attendance percentage or absence allowance.&#x27;},
+    &#x27;BE931&#x27;: {rank:2,label:&#x27;Grade-linked&#x27;,short:&#x27;Colloquium discussions assessed&#x27;,detail:&#x27;Participation in colloquium discussions is an examination component. The public page does not state a general attendance threshold or explicitly label all classes compulsory.&#x27;},
+    &#x27;NDH105&#x27;: {rank:0,label:&#x27;Not specified&#x27;,short:&#x27;Check Canvas / director&#x27;,detail:&#x27;The public course page does not state an attendance rule. Assessment comprises an exam, literature test and group project. Do not interpret silence as permission to miss classes.&#x27;},
+    &#x27;756&#x27;: {rank:3,label:&#x27;Mandatory sessions&#x27;,short:&#x27;Seminars; 70% lectures expected&#x27;,detail:&#x27;Seminar participation is compulsory. Missing one or two seminars requires extra assignments. The page expects at least 70% lecture attendance, but does not explicitly call that lecture threshold mandatory. It refers to three main seminars plus two shorter seminar assignments; confirm the timetable on Canvas.&#x27;}
+  };
   const rawStats = JSON.parse(document.getElementById(&#x27;elective-stat-data&#x27;).textContent);
   const basisControl = root.querySelector(&#x27;#stats-basis&#x27;);
   let crossed = new Set();
   let basis = &#x27;latest&#x27;, sortKey = null, direction = &#x27;descending&#x27;;
-  const validSorts = new Set([&#x27;course&#x27;,&#x27;period&#x27;,&#x27;average&#x27;,&#x27;size&#x27;,&#x27;excellent&#x27;,&#x27;veryGood&#x27;,&#x27;good&#x27;,&#x27;pass&#x27;,&#x27;passRate&#x27;]);
+  const validSorts = new Set([&#x27;course&#x27;,&#x27;period&#x27;,&#x27;attendance&#x27;,&#x27;average&#x27;,&#x27;size&#x27;,&#x27;excellent&#x27;,&#x27;veryGood&#x27;,&#x27;good&#x27;,&#x27;pass&#x27;,&#x27;passRate&#x27;]);
   const tbody = root.querySelector(&#x27;#elective-rows&#x27;);
   const make = (tag, text, cls) =&gt; { const el=document.createElement(tag); if(text!==undefined) el.textContent=text; if(cls) el.className=cls; return el; };
   function link(text, code) { const a=make(&#x27;a&#x27;,text); a.href=&#x27;https://www.hhs.se/all-courses/course/&#x27;+code; a.target=&#x27;_blank&#x27;; a.rel=&#x27;noopener noreferrer&#x27;; return a; }
   const checks = new Map();
+  const attendanceHeader=make(&#x27;th&#x27;);attendanceHeader.scope=&#x27;col&#x27;;attendanceHeader.dataset.sort=&#x27;attendance&#x27;;attendanceHeader.setAttribute(&#x27;aria-sort&#x27;,&#x27;none&#x27;);
+  const attendanceButton=make(&#x27;button&#x27;,&#x27;Attendance ↕&#x27;,&#x27;btn btn-ghost&#x27;);attendanceButton.type=&#x27;button&#x27;;attendanceHeader.append(attendanceButton);
+  root.querySelector(&#x27;th[data-sort=&quot;period&quot;]&#x27;).after(attendanceHeader);
   const term = value =&gt; &#x27;P&#x27;+Number(value.slice(2))+&#x27; &#x27;+(2000+Number(value.slice(0,2)));
   const pct = value =&gt; value == null ? &#x27;—&#x27; : value.toFixed(1)+&#x27;%&#x27;;
   const rate = r =&gt; r[5] ?? r[4];
@@ -2110,6 +2134,9 @@ html&gt;body{padding:0}&lt;/style&gt;
     const coverage=make(&#x27;div&#x27;,undefined,&#x27;course-meta text-small text-muted&#x27;);
     const details=make(&#x27;details&#x27;); details.append(make(&#x27;summary&#x27;,&#x27;Course details &amp; past runs&#x27;,&#x27;cursor-interaction&#x27;));
     details.append(make(&#x27;div&#x27;,dept+&#x27; · &#x27;+lang,&#x27;text-small&#x27;),make(&#x27;div&#x27;,&#x27;Director: &#x27;+director,&#x27;director text-small&#x27;),make(&#x27;div&#x27;,note,&#x27;comment text-small&#x27;));
+    const rule=attendance[id];
+    const attendanceDetail=make(&#x27;div&#x27;,&#x27;Attendance: &#x27;+rule.detail+&#x27; &#x27;,&#x27;attendance-note text-small&#x27;);attendanceDetail.append(link(&#x27;SSE source&#x27;,code));details.append(attendanceDetail);
+    const attendanceCell=make(&#x27;td&#x27;,undefined,&#x27;attendance-cell&#x27;);attendanceCell.append(make(&#x27;span&#x27;,rule.label,&#x27;viz-badge&#x27;),make(&#x27;div&#x27;,rule.short,&#x27;attendance-note text-small&#x27;));
     const rounds=make(&#x27;div&#x27;,undefined,&#x27;round-list text-small&#x27;);
     rawStats[id].slice().reverse().forEach(r=&gt;{
       const d=r.slice(6,10);const ds=d.reduce((sum,v)=&gt;sum+(v??0),0);const avg=ds?d.reduce((sum,v,i)=&gt;sum+(v??0)*[5,4,3.5,3][i],0)/ds:null;
@@ -2117,7 +2144,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     });
     details.append(rounds);course.append(a,coverage,details);
     const statCells={};[&#x27;average&#x27;,&#x27;size&#x27;,&#x27;excellent&#x27;,&#x27;veryGood&#x27;,&#x27;good&#x27;,&#x27;pass&#x27;,&#x27;passRate&#x27;].forEach(key=&gt;statCells[key]=make(&#x27;td&#x27;,undefined,&#x27;stat-cell&#x27;));
-    row.append(action,course,make(&#x27;td&#x27;,period),...Object.values(statCells));
+    row.append(action,course,make(&#x27;td&#x27;,period),attendanceCell,...Object.values(statCells));
     tbody.append(row); checks.set(id,{input,row,statCells,coverage});
     input.addEventListener(&#x27;change&#x27;,()=&gt;{input.checked?crossed.add(id):crossed.delete(id);update();save();});
   });
@@ -2135,7 +2162,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     });
     const ordered=courses.slice();
     if(sortKey)ordered.sort((a,b)=&gt;{
-      const value=c=&gt;sortKey===&#x27;course&#x27;?c[2]:sortKey===&#x27;period&#x27;?parseInt(c[1],10):stats.get(c[0])[sortKey];
+      const value=c=&gt;sortKey===&#x27;course&#x27;?c[2]:sortKey===&#x27;period&#x27;?parseInt(c[1],10):sortKey===&#x27;attendance&#x27;?attendance[c[0]].rank:stats.get(c[0])[sortKey];
       const av=value(a),bv=value(b);if(av==null&amp;&amp;bv==null)return 0;if(av==null)return 1;if(bv==null)return -1;
       const diff=typeof av===&#x27;string&#x27;?av.localeCompare(bv):av-bv;
       return diff*(direction===&#x27;ascending&#x27;?1:-1);
